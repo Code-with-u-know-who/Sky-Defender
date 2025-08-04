@@ -1,0 +1,45 @@
+{
+  "name": "sky-defender",
+  "version": "2.0.0",
+  "description": "Advanced space combat game with modular component architecture",
+  "main": "index_v2.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "serve": "npx http-server -p 8000",
+    "dev": "npx live-server --port=8000"
+  },
+  "keywords": [
+    "game",
+    "space-combat",
+    "canvas",
+    "javascript",
+    "component-architecture",
+    "web-game",
+    "shooter",
+    "arcade"
+  ],
+  "author": "Sky Defender Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/sky-defender.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/sky-defender/issues"
+  },
+  "homepage": "https://github.com/yourusername/sky-defender#readme",
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "live-server": "^1.2.2"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "files": [
+    "index_v2.html",
+    "enhanced_game_v2.js",
+    "components/",
+    "README.md",
+    "README_V2.md"
+  ]
+} 

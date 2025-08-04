@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sky Defender - Advanced Space Combat</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, #533483 100%);
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            overflow-y: auto;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        /* Animated background stars */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, transparent),
+                radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.8), transparent),
+                radial-gradient(1px 1px at 90px 40px, #fff, transparent),
+                radial-gradient(1px 1px at 130px 80px, rgba(255,255,255,0.6), transparent),
+                radial-gradient(2px 2px at 160px 30px, #ddd, transparent);
+            background-repeat: repeat;
+            background-size: 200px 100px;
+            animation: stars 20s linear infinite;
+            z-index: -1;
+        }
+        
+        @keyframes stars {
+            from { transform: translateY(0px); }
+            to { transform: translateY(-100px); }
+        }
+        
+        .game-wrapper {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            min-height: 100vh;
+        }
+        
+        .game-container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            min-width: 850px;
+            flex-shrink: 0;
+        }
+        
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .game-title {
+            color: #00ffff;
+            font-family: 'Orbitron', monospace;
+            font-size: 2.8em;
+            font-weight: 900;
+            text-shadow: 
+                0 0 10px #00ffff,
+                0 0 20px #00ffff,
+                0 0 30px #00ffff;
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff, 0 0 30px #00ffff; }
+            to { text-shadow: 0 0 20px #00ffff, 0 0 30px #00ffff, 0 0 40px #00ffff; }
+        }
+        
+        .version-badge {
+            color: #ffd700;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #ffd700;
+            background: rgba(255, 215, 0, 0.1);
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            font-weight: 600;
+        }
+        
+        #gameCanvas {
+            border: 3px solid #00ffff;
+            border-radius: 15px;
+            background: linear-gradient(to bottom, #1a1a2e, #16213e);
+            box-shadow: 
+                0 0 20px rgba(0, 255, 255, 0.5),
+                inset 0 0 20px rgba(0, 255, 255, 0.1);
+            position: relative;
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .game-info {
+            margin-top: 20px;
+            color: #fff;
+            font-size: 16px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+        .info-item {
+            background: rgba(0, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .info-item:hover {
+            background: rgba(0, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .info-value {
+            color: #00ffff;
+            font-weight: 700;
+            font-size: 1.4em;
+            font-family: 'Orbitron', monospace;
+        }
+        
+        .level-progress {
+            margin-top: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .progress-label {
+            color: #fff;
+            font-size: 14px;
+            margin-bottom: 8px;
+            text-align: left;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffff, #0088ff);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            position: relative;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .controls {
+            margin-top: 15px;
+            color: #fff;
+            font-size: 14px;
+            opacity: 0.8;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .power-up-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            border: 1px solid #ffd700;
+            display: none;
+            font-weight: 600;
+        }
+        
+        .game-over {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            display: none;
+            border: 2px solid #ff4444;
+            box-shadow: 0 0 40px rgba(255, 68, 68, 0.5);
+            backdrop-filter: blur(15px);
+            min-width: 400px;
+            z-index: 1000;
+        }
+        
+        .game-over h2 {
+            color: #ff4444;
+            font-size: 2.2em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #ff4444;
+            font-family: 'Orbitron', monospace;
+        }
+        
+        .game-over p {
+            font-size: 1.2em;
+            margin: 10px 0;
+            color: #ccc;
+        }
+        
+        .restart-btn {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Rajdhani', sans-serif;
+        }
+        
+        .restart-btn:hover {
+            background: linear-gradient(45deg, #45a049, #4CAF50);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+        
+        .achievement {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            color: #000;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            transform: translateX(400px);
+            transition: transform 0.5s ease;
+            z-index: 1000;
+        }
+        
+        .achievement.show {
+            transform: translateX(0);
+        }
+        
+        .sidebar {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            width: 300px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        
+        .sidebar h3 {
+            color: #00ffff;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .feature-list li {
+            margin: 12px 0;
+            padding: 10px;
+            background: rgba(0, 255, 255, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .feature-list li:hover {
+            background: rgba(0, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+        
+        .feature-list strong {
+            color: #00ffff;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .stats-panel {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-size: 14px;
+        }
+        
+        .stat-value {
+            color: #00ffff;
+            font-weight: 600;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 1200px) {
+            .game-wrapper {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+            
+            .game-container {
+                min-width: auto;
+                width: 100%;
+                max-width: 850px;
+            }
+            
+            .sidebar {
+                width: 100%;
+                max-width: 850px;
+            }
+        }
+        
+        @media (max-width: 900px) {
+            .game-container {
+                padding: 15px;
+            }
+            
+            .game-title {
+                font-size: 2em;
+            }
+            
+            .game-info {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            #gameCanvas {
+                width: 100%;
+                height: auto;
+                max-width: 800px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <div class="game-container">
+            <h1 class="game-title">SKY DEFENDER</h1>
+            <div class="version-badge">ADVANCED SPACE COMBAT</div>
+            <div class="power-up-indicator" id="powerUpIndicator">POWER-UP ACTIVE!</div>
+            <canvas id="gameCanvas" width="800" height="600"></canvas>
+            <div class="game-info">
+                <div class="info-item">
+                    <div>SCORE</div>
+                    <div class="info-value" id="score">0</div>
+                </div>
+                <div class="info-item">
+                    <div>LIVES</div>
+                    <div class="info-value" id="lives">3</div>
+                </div>
+                <div class="info-item">
+                    <div>LEVEL</div>
+                    <div class="info-value" id="level">1</div>
+                </div>
+            </div>
+            <div class="level-progress">
+                <div class="progress-label">LEVEL PROGRESS</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="levelProgress" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="controls">
+                <strong>CONTROLS:</strong> LEFT/RIGHT arrows to move | UP arrow to shoot | SPACE for power-up
+            </div>
+        </div>
+        
+        <div class="sidebar">
+            <h3>MISSION BRIEFING</h3>
+            <ul class="feature-list">
+                <li>
+                    <strong>Plane Types</strong>
+                    Fighter, Bomber, Interceptor
+                </li>
+                <li>
+                    <strong>Bullet Types</strong>
+                    Normal, Power, Plasma
+                </li>
+                <li>
+                    <strong>Power-ups</strong>
+                    Rapid Fire, Plasma, Shield, Bomb
+                </li>
+                <li>
+                    <strong>Effects</strong>
+                    Particles, Glow, Motion Blur
+                </li>
+            </ul>
+            
+            <div class="stats-panel">
+                <h4 style="color: #00ffff; margin-bottom: 15px;">MISSION STATS</h4>
+                <div class="stat-item">
+                    <span>Max Combo:</span>
+                    <span class="stat-value" id="maxCombo">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>Planes Destroyed:</span>
+                    <span class="stat-value" id="planesDestroyed">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>Bombs Destroyed:</span>
+                    <span class="stat-value" id="bombsDestroyed">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>Power-ups Collected:</span>
+                    <span class="stat-value" id="powerUpsCollected">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="game-over" id="gameOver">
+        <h2>MISSION FAILED</h2>
+        <p>Final Score: <span id="finalScore">0</span></p>
+        <p>Level Reached: <span id="finalLevel">1</span></p>
+        <p>Max Combo: <span id="finalCombo">0</span></p>
+        <button class="restart-btn" onclick="restartGame()">MISSION RESTART</button>
+    </div>
+
+    <!-- Component Files -->
+    <script src="components/planes.js"></script>
+    <script src="components/bullets.js"></script>
+    <script src="components/powerups.js"></script>
+    <script src="components/player.js"></script>
+    
+    <!-- Main Game File -->
+    <script src="enhanced_game_v2.js"></script>
+</body>
+</html> 
